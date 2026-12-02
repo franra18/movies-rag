@@ -11,7 +11,8 @@ I'm building it to learn how RAG works, so it's going step by step.
 The data comes from the [TMDB 5000 Movie Dataset](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata) on Kaggle (4,803 movies). It isn't included in the repo.
 
 1. Download the dataset and put `tmdb_5000_movies.csv` in `data/` (`tmdb_5000_credits.csv` isn't used).
-2. Generate the cleaned file:
+2. Set `TMDB_API_KEY` in `.env` (see below). The dataset has no posters, so the script asks the [TMDB API](https://developer.themoviedb.org/) for each movie's poster once and keeps the answers in `data/posters.csv`; later runs only ask for the missing ones. A free key is enough.
+3. Generate the cleaned file:
 
    ```
    pip install -r scripts/requirements.txt
@@ -24,7 +25,7 @@ This writes `data/movies.csv`, the file the app ingests.
 
 You need JDK 25 and a Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey); the free tier is enough. Maven comes with the wrapper.
 
-1. Copy `.env.example` to `.env` and set `GEMINI_API_KEY`. An environment variable with the same name works too and takes precedence.
+1. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` (and `TMDB_API_KEY` if you haven't already). An environment variable with the same name works too and takes precedence.
 2. From the repository root (the `.env` path is relative to it):
 
    ```
@@ -52,6 +53,13 @@ You need JDK 25 and a Gemini API key from [Google AI Studio](https://aistudio.go
 
 It writes the top results of every request to `eval/results/`, marking the expected ones, and exits. The label is optional and goes into the file name. Each run spends 15 embedding requests.
 
+Two more arguments, separated by spaces inside `-Dspring-boot.run.arguments` (`"-Dspring-boot.run.arguments=--label=rewrite --rewrite"`):
+
+- `--rewrite` searches with the query and filters the LLM reads from each request, instead of the request as written and the filters in `queries.json`. One more LLM request per query.
+- `--recommend` runs the whole path and reports the movies the LLM picks and why. Two LLM requests per query.
+
 ## License
 
 [MIT](LICENSE)
+
+Movie data and posters come from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.

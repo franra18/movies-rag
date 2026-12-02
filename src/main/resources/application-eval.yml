@@ -1,3 +1,8 @@
 spring:
   main:
     web-application-type: none
+
+eval:
+  # Wait between queries that call the LLM. The free tier allows 15 requests per minute,
+  # and --recommend makes 2 per query
+  llm-pause: 9s

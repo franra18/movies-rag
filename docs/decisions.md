@@ -121,3 +121,21 @@ The phase 4 template stays. In the first evaluation most test queries got at lea
 ## Posters (2026-12-02)
 
 TMDB 5000 has no poster column. `prepare_dataset.py` asks the TMDB API for each movie's `poster_path` once and stores it in `movies.csv`; the app builds `https://image.tmdb.org/t/p/w342{poster_path}` itself. The app never calls TMDB, so a request doesn't depend on a third service. Fetching posters at request time would avoid touching the dataset but add a network call that can fail on every recommendation. *The Movies Dataset* has a `poster_path` column, but it's a large download for one field and its paths date from 2017.
+
+## LLM model change (2026-12-02)
+
+`gemini-2.5-flash-lite` answers 404 to new API users: Google has closed it to them and points to `gemini-3.5-flash-lite`. Same role (the cheapest model that can pick and explain a few movies), so the switch is the one line in `application.yml`.
+
+## Query rewriting stays (2026-12-02)
+
+Against the same vectors, searching with the rewritten query found an expected movie for 8 of the 15 test requests (7 without it) and 12 expected movies (13 without it). The count barely moves, but the phase 5 misses are gone: *Sleepover* no longer shows up for a sleepover, the family request finds *Home Alone*, and the 90s crime request gets all three expected movies with filters read from the text. Two requests got worse (*inspiring true story*, *strangers in a foreign city*).
+
+With the LLM picking from 10 candidates, 12 of 15 requests got an expected movie and none of the picks was made up.
+
+## Response language (2026-12-02)
+
+"Write in the language of the request" wasn't enough: most English requests got their answer in German. The first call now names the request's language in the search plan, at temperature 0, and the second is told to write in it. It costs a few tokens and no extra request. If the plan comes back empty, the answer is in English.
+
+## LLM rate limit (2026-12-02)
+
+The free tier allows `gemini-3.5-flash-lite` 15 requests per minute. A recommendation takes 2, so the app can serve about 7 a minute; the eval profile waits 9 s between requests that use the LLM.

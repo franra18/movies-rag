@@ -107,3 +107,17 @@ The full ingestion waits until the text template is chosen in phase 5. Changing 
 ## Text template (2026-11-18)
 
 The phase 4 template stays. In the first evaluation most test queries got at least 3 reasonable movies in the top 5. The misses came from how the queries are written: they describe who the movie is for ("with my family on a Sunday afternoon"), use negations ("not too gory") or share a word with an unrelated title (*Sleepover*). A different template wouldn't fix those, so the full ingestion goes ahead with this one. Query rewriting, in phase 6, is the next thing to try.
+
+## Generation (2026-12-02)
+
+- **Two LLM calls per request.** The first reads the request and returns JSON: a rewritten query for the embedding search plus the year range and max runtime it mentions. Then comes the search, and the second call writes the recommendation. It doubles the quota spent per request, but regexes can't read "for young kids" or "not too gory", and those were the phase 5 misses.
+- **Only the rewritten query is embedded.** Searching with both the original and the rewritten one would protect against a bad rewrite, at the cost of a second embedding call and merging two result lists. The eval profile compares it against the original query.
+- **Context per movie:** title, year, runtime, genres, keywords, tagline, overview and vote average. Vote count and original language don't help explain why a movie fits.
+- **Structured output.** The model returns an intro sentence and a list of `{movieId, reason}`, mapped to a record. The response is built from my own `Movie` data joined by id, so titles, years and poster URLs never come from the model.
+- **Only retrieved movies.** The search returns 10 candidates; the model picks 3 to 5 of them, or none if nothing fits, and then says so. Ids that aren't among the candidates are dropped in code.
+- **Reply in the language of the request.** The data is in English, but someone asking in Spanish gets a Spanish answer.
+- **Temperature per call:** 0 for reading the request, so the same request always gives the same query and filters and eval runs stay comparable; 0.4 for writing, so the reasons don't all follow one mould. Max 1024 output tokens for both.
+
+## Posters (2026-12-02)
+
+TMDB 5000 has no poster column. `prepare_dataset.py` asks the TMDB API for each movie's `poster_path` once and stores it in `movies.csv`; the app builds `https://image.tmdb.org/t/p/w342{poster_path}` itself. The app never calls TMDB, so a request doesn't depend on a third service. Fetching posters at request time would avoid touching the dataset but add a network call that can fail on every recommendation. *The Movies Dataset* has a `poster_path` column, but it's a large download for one field and its paths date from 2017.

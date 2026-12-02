@@ -26,6 +26,11 @@ public class SearchService {
 
 	/** The movies closest to the request, best first. At most top-k of them. */
 	public List<ScoredMovie> search(String request, SearchFilters filters) {
+		return search(request, filters, topK);
+	}
+
+	/** The movies closest to the request, best first. At most {@code limit} of them. */
+	public List<ScoredMovie> search(String request, SearchFilters filters, int limit) {
 		if (request == null || request.isBlank()) {
 			throw new IllegalArgumentException("Empty request");
 		}
@@ -34,7 +39,7 @@ public class SearchService {
 				.filter(entry -> filters.matches(entry.movie()))
 				.map(entry -> new ScoredMovie(entry.movie(), dot(query, entry.vector())))
 				.sorted(Comparator.comparingDouble(ScoredMovie::score).reversed())
-				.limit(topK)
+				.limit(limit)
 				.toList();
 	}
 

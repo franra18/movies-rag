@@ -52,7 +52,7 @@ class SearchServiceTest {
 
 	private static MoviesRagProperties properties(Path movies, Path embeddings, int topK) {
 		return new MoviesRagProperties(movies, embeddings, new MoviesRagProperties.Ingest(0, 0, Duration.ZERO),
-				new MoviesRagProperties.Search(topK));
+				new MoviesRagProperties.Search(topK), new MoviesRagProperties.Recommend(10, 5));
 	}
 
 	private SearchService service(int topK) {
@@ -76,6 +76,11 @@ class SearchServiceTest {
 	@Test
 	void returnsAtMostTopK() {
 		assertEquals(List.of("One", "Two"), titles(service(2).search("sad movie", SearchFilters.NONE)));
+	}
+
+	@Test
+	void anExplicitLimitOverridesTopK() {
+		assertEquals(List.of("One"), titles(service(5).search("sad movie", SearchFilters.NONE, 1)));
 	}
 
 	@Test

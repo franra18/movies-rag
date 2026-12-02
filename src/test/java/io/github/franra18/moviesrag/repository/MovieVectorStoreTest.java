@@ -31,7 +31,7 @@ class MovieVectorStoreTest {
 
 		MovieVectorStore store = new MovieVectorStore(new MovieCsvReader(), embeddingsFile,
 				new MoviesRagProperties(movies, embeddings, new MoviesRagProperties.Ingest(0, 0, Duration.ZERO),
-						new MoviesRagProperties.Search(5)));
+						new MoviesRagProperties.Search(5), new MoviesRagProperties.Recommend(10, 5)));
 
 		assertEquals(1, store.size());
 		MovieVectorStore.Entry entry = store.entries().getFirst();

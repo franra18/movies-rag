@@ -139,3 +139,17 @@ With the LLM picking from 10 candidates, 12 of 15 requests got an expected movie
 ## LLM rate limit (2026-12-02)
 
 The free tier allows `gemini-3.5-flash-lite` 15 requests per minute. A recommendation takes 2, so the app can serve about 7 a minute; the eval profile waits 9 s between requests that use the LLM.
+
+## Fewer moving parts (2026-12-02)
+
+The aim is a project that is easy to follow and still shows how RAG works, not perfect results.
+
+- **One number for the search:** `top-k`, now 10, is also what the LLM chooses from. It replaces a separate candidates setting and a cap on picks; two settings for nearly the same thing made it unclear how many movies the model sees. 10 rather than 5 because choosing from 5 can only drop movies, while from 10 the model also brings up good ones the search ranked 6th to 10th (*Inception*, *The Others*, *Amélie* in the eval). No cap on picks: if more fit, the answer shows more. Search-only eval reports now count hits in the top 10, so they don't compare with the earlier top-5 ones.
+- **No LLM call when the filters leave nothing.** The answer is a fixed English sentence and no movies; asking the model only to say that, in the right language, isn't worth a request out of 15 a minute.
+- The poster URL stays in `Movie` for now. It moves to the API's response type in phase 7 only if that type needs it.
+
+## Temperature 0 isn't repeatable (2026-12-02)
+
+The generation entry above says temperature 0 makes the same request always give the same query. It doesn't: across three eval runs, "a sad movie to watch on a rainy day with my girlfriend" was rewritten three slightly different ways. Gemini doesn't guarantee identical output at temperature 0, so two eval runs differ a little even with no change in between: 11, 12 and 9 of 15 requests with an expected movie in runs that should have scored alike. A difference of one or two requests between runs says nothing; only bigger ones do. Temperature 0 stays, since it still keeps the plan close from run to run.
+
+In `--recommend` the hit count also depends on how many movies the model picks: with no cap it may return all 10, which finds more expected movies than returning 3.

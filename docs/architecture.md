@@ -9,12 +9,11 @@ flowchart TB
     end
 
     subgraph query["Query (every request)"]
-        request["User request"] --> prefixed["task: search result | query: …"]
-        prefixed --> embedQuery["gemini-embedding-2"]
-        embedQuery --> store["In-memory store<br/>cosine similarity, top-k"]
-        store --> prompt["Prompt: request + top-k movies"]
-        prompt --> llm["gemini-3.5-flash-lite"]
-        llm --> answer["Recommendations"]
+        request["User request"] --> plan["gemini-3.5-flash-lite<br/>rewritten query, filters, language"]
+        plan --> embedQuery["gemini-embedding-2<br/>task: search result | query: …"]
+        embedQuery --> store["In-memory store<br/>filters, cosine similarity, top 10"]
+        store --> llm["gemini-3.5-flash-lite<br/>picks and explains, by movie id"]
+        llm --> answer["Recommendations<br/>movie data joined by id"]
     end
 
     vectors -- "loaded at startup" --> store
@@ -31,11 +30,13 @@ The vectors are saved to `data/embeddings.csv` next to the movie id. Embedding i
 
 ## Query
 
-For each request:
+For each request there are two LLM calls with a search in between:
 
-1. The request is embedded with the same model. It has to be the same one: vectors from different models live in different spaces and can't be compared.
-2. The in-memory store compares that vector with every movie vector using cosine similarity and keeps the top k.
-3. The request and those k movies go into a prompt for `gemini-3.5-flash-lite`, which picks a few and explains why each one fits.
+1. **Plan.** `gemini-3.5-flash-lite` reads the request and returns JSON: the request rewritten as the kind of text an overview would contain, the year range and max runtime it mentions, and the language it's written in. "A scary movie for a sleepover, not too gory" becomes a description of an atmospheric horror movie, because a request says who it's for and an overview says what happens.
+2. **Retrieve.** The rewritten query is embedded with the same model as the movies. It has to be the same one: vectors from different models live in different spaces and can't be compared. The in-memory store drops the movies that fail the filters, compares the vector with the rest using cosine similarity and keeps the top 10.
+3. **Generate.** The request and those 10 movies go into a second prompt. The model picks the ones that fit, as many as fit or none, and writes one sentence for each on why, in the language of the request.
+
+If the filters leave no movie, the second call is skipped.
 
 ## Prefixes
 
@@ -48,7 +49,7 @@ All movies and all requests must use the same format, otherwise the vectors stop
 
 ## Why the LLM shouldn't make up movies
 
-It only gets the k retrieved movies and is told to choose from them, so its answer is grounded in the dataset instead of whatever it remembers. That reduces made-up titles but doesn't rule them out, so every recommended title is checked against the retrieved list before it's returned.
+It only gets the 10 retrieved movies and is told to choose from them, so its answer is grounded in the dataset instead of whatever it remembers. That reduces made-up movies but doesn't rule them out. So the model returns movie ids, not titles: each id is checked against the retrieved list, and the title, year and poster in the answer come from the catalogue, never from the model.
 
 ## First numbers
 

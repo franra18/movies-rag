@@ -13,7 +13,7 @@ flowchart TB
         prefixed --> embedQuery["gemini-embedding-2"]
         embedQuery --> store["In-memory store<br/>cosine similarity, top-k"]
         store --> prompt["Prompt: request + top-k movies"]
-        prompt --> llm["gemini-2.5-flash-lite"]
+        prompt --> llm["gemini-3.5-flash-lite"]
         llm --> answer["Recommendations"]
     end
 
@@ -35,7 +35,7 @@ For each request:
 
 1. The request is embedded with the same model. It has to be the same one: vectors from different models live in different spaces and can't be compared.
 2. The in-memory store compares that vector with every movie vector using cosine similarity and keeps the top k.
-3. The request and those k movies go into a prompt for `gemini-2.5-flash-lite`, which picks a few and explains why each one fits.
+3. The request and those k movies go into a prompt for `gemini-3.5-flash-lite`, which picks a few and explains why each one fits.
 
 ## Prefixes
 

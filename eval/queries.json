@@ -55,8 +55,7 @@
   },
   {
     "query": "una película nostálgica sobre la amistad en la adolescencia",
-    "expected": ["Stand by Me", "The Perks of Being a Wallflower", "Superbad"],
-    "language": "es"
+    "expected": ["Stand by Me", "The Perks of Being a Wallflower", "Superbad"]
   },
   {
     "query": "a war movie that shows how horrible war is instead of glorifying it",

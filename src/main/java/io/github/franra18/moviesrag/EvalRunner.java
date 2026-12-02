@@ -129,7 +129,7 @@ class EvalRunner implements ApplicationRunner {
 		LocalDateTime now = LocalDateTime.now();
 		String report = "# Eval of " + mode + ", " + now.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
 				+ (label.isEmpty() ? "" : " (" + label + ")") + "\n\n"
-				+ "- " + vectorStore.size() + " movies with a vector" + (recommend ? "" : ", top-k " + topK) + "\n"
+				+ "- " + vectorStore.size() + " movies with a vector, top-k " + topK + "\n"
 				+ "- Queries with at least one expected movie in the results: " + queriesWithAHit + " of " + queries.size() + "\n"
 				+ "- Expected movies found: " + found + " of " + findable + " that have a vector\n"
 				+ sections;

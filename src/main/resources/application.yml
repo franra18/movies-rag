@@ -17,7 +17,8 @@ spring:
           # Embeddings have their own connection; the chat api-key does not apply here
           api-key: ${GEMINI_API_KEY}
           text:
-            # Must match the model and size the Python ingestion used, or vectors aren't comparable
+            # Movies and requests must be embedded with the same model and size, or vectors aren't comparable.
+            # Changing either means running the ingestion again
             model: gemini-embedding-2
             dimensions: 768
 
@@ -29,7 +30,4 @@ movies-rag:
     rate-limit-retries: 3
     rate-limit-wait: 60s
   search:
-    top-k: 5
-  recommend:
-    candidates: 10
-    max-picks: 5
+    top-k: 10

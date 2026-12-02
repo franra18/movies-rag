@@ -28,7 +28,7 @@ class RecommendationServiceTest {
 	void picksBecomeCatalogueMoviesWithTheirReasons() {
 		Answer answer = new Answer("Two for tonight.", List.of(new Pick(2, "Quiet."), new Pick(1, "Sad.")));
 
-		Recommendation recommendation = RecommendationService.keepCandidates(answer, candidates, 5);
+		Recommendation recommendation = RecommendationService.keepCandidates(answer, candidates);
 
 		assertEquals("Two for tonight.", recommendation.intro());
 		assertEquals(List.of(2, 1), ids(recommendation));
@@ -40,22 +40,21 @@ class RecommendationServiceTest {
 	void idsThatWerentCandidatesAreDropped() {
 		Answer answer = new Answer("Intro.", List.of(new Pick(99, "Invented."), new Pick(3, "Real.")));
 
-		assertEquals(List.of(3), ids(RecommendationService.keepCandidates(answer, candidates, 5)));
+		assertEquals(List.of(3), ids(RecommendationService.keepCandidates(answer, candidates)));
 	}
 
 	@Test
-	void repeatsAreDroppedAndPicksCapped() {
-		Answer answer = new Answer("Intro.",
-				List.of(new Pick(1, "a"), new Pick(1, "again"), new Pick(2, "b"), new Pick(3, "c")));
+	void repeatsAreDropped() {
+		Answer answer = new Answer("Intro.", List.of(new Pick(1, "a"), new Pick(1, "again"), new Pick(2, "b")));
 
-		assertEquals(List.of(1, 2), ids(RecommendationService.keepCandidates(answer, candidates, 2)));
+		assertEquals(List.of(1, 2), ids(RecommendationService.keepCandidates(answer, candidates)));
 	}
 
 	@Test
 	void noPicksIsAValidAnswer() {
 		Answer answer = new Answer("Nothing in the catalogue fits.", null);
 
-		assertTrue(RecommendationService.keepCandidates(answer, candidates, 5).movies().isEmpty());
+		assertTrue(RecommendationService.keepCandidates(answer, candidates).movies().isEmpty());
 	}
 
 	@Test

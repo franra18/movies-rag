@@ -1,6 +1,5 @@
 package io.github.franra18.moviesrag.service;
 
-import io.github.franra18.moviesrag.MoviesRagProperties;
 import io.github.franra18.moviesrag.model.Movie;
 import io.github.franra18.moviesrag.model.Recommendation;
 import io.github.franra18.moviesrag.model.Recommendation.RecommendedMovie;
@@ -22,7 +21,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
-/** The whole query path: plan the search, retrieve candidates, let the LLM pick and explain. */
+/** The whole query path: plan the search, retrieve the top-k movies, let the LLM pick and explain. */
 @Service
 @Profile("!ingest")
 public class RecommendationService {
@@ -41,11 +40,9 @@ public class RecommendationService {
 	private final ChatClient chatClient;
 	private final Resource systemPrompt;
 	private final Resource userPrompt;
-	private final int candidates;
-	private final int maxPicks;
 
 	public RecommendationService(SearchPlanner planner, SearchService searchService,
-			ChatClient.Builder chatClientBuilder, MoviesRagProperties properties,
+			ChatClient.Builder chatClientBuilder,
 			@Value("classpath:prompts/recommend-system.st") Resource systemPrompt,
 			@Value("classpath:prompts/recommend-user.st") Resource userPrompt) {
 		this.planner = planner;
@@ -53,8 +50,6 @@ public class RecommendationService {
 		this.chatClient = chatClientBuilder.build();
 		this.systemPrompt = systemPrompt;
 		this.userPrompt = userPrompt;
-		this.candidates = properties.recommend().candidates();
-		this.maxPicks = properties.recommend().maxPicks();
 	}
 
 	public Recommendation recommend(String request) {
@@ -67,25 +62,27 @@ public class RecommendationService {
 	/** With a plan made beforehand, so the eval can report it without asking the LLM twice. */
 	public Recommendation recommend(String request, SearchPlan plan) {
 		log.info("Search plan for \"{}\": {}", request, plan);
-		List<ScoredMovie> found = searchService.search(plan.query(), plan.filters(), candidates);
+		List<ScoredMovie> found = searchService.search(plan.query(), plan.filters());
+		if (found.isEmpty()) {
+			// Only possible when the filters leave nothing; no need to ask the LLM to say so
+			return new Recommendation("No movie in the catalogue matches those filters.", List.of());
+		}
 
 		Answer answer = chatClient.prompt()
-				.system(s -> s.text(systemPrompt)
-						.param("maxPicks", maxPicks)
-						.param("language", plan.language()))
+				.system(s -> s.text(systemPrompt).param("language", plan.language()))
 				.user(u -> u.text(userPrompt)
 						.param("request", request)
 						.param("candidates", describe(found)))
 				.call()
 				.entity(Answer.class);
-		return keepCandidates(answer, found, maxPicks);
+		return keepCandidates(answer, found);
 	}
 
 	/**
 	 * The guard against invented movies: picks whose id wasn't among the candidates are dropped,
-	 * as are repeats and anything past maxPicks.
+	 * and so are repeats.
 	 */
-	static Recommendation keepCandidates(Answer answer, List<ScoredMovie> found, int maxPicks) {
+	static Recommendation keepCandidates(Answer answer, List<ScoredMovie> found) {
 		if (answer == null) {
 			throw new IllegalStateException("The model returned no answer");
 		}
@@ -98,7 +95,7 @@ public class RecommendationService {
 			Movie movie = byId.get(pick.movieId());
 			if (movie == null) {
 				log.warn("Dropping movie {}: it wasn't among the candidates", pick.movieId());
-			} else if (seen.add(movie.id()) && movies.size() < maxPicks) {
+			} else if (seen.add(movie.id())) {
 				movies.add(new RecommendedMovie(movie, pick.reason()));
 			}
 		}
@@ -107,9 +104,6 @@ public class RecommendationService {
 
 	/** The candidates as the LLM reads them, one block per movie. */
 	static String describe(List<ScoredMovie> found) {
-		if (found.isEmpty()) {
-			return "(none: no movie in the catalogue matches the filters)";
-		}
 		return found.stream().map(ScoredMovie::movie).map(RecommendationService::describe)
 				.collect(Collectors.joining("\n\n"));
 	}

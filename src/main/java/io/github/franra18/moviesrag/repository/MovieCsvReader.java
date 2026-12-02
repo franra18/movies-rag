@@ -23,7 +23,7 @@ public class MovieCsvReader {
 	private static final Logger log = LoggerFactory.getLogger(MovieCsvReader.class);
 
 	private static final List<String> COLUMNS = List.of("id", "title", "year", "overview", "tagline",
-			"genres", "keywords", "runtime", "vote_average", "vote_count", "original_language");
+			"genres", "keywords", "runtime", "vote_average", "vote_count", "original_language", "poster_path");
 
 	private static final CSVFormat FORMAT = CSVFormat.DEFAULT.builder()
 			.setHeader()
@@ -63,7 +63,8 @@ public class MovieCsvReader {
 				nullableInt(row.get("runtime")),
 				Double.parseDouble(row.get("vote_average")),
 				Integer.parseInt(row.get("vote_count")),
-				row.get("original_language"));
+				row.get("original_language"),
+				row.get("poster_path"));
 	}
 
 	private static Integer nullableInt(String value) {

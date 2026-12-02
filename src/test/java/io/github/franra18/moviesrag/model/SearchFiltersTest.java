@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class SearchFiltersTest {
 
 	private static Movie movie(Integer year, Integer runtime) {
-		return new Movie(1, "Title", year, "Overview.", "", List.of(), List.of(), runtime, 7.0, 10, "en");
+		return new Movie(1, "Title", year, "Overview.", "", List.of(), List.of(), runtime, 7.0, 10, "en", "");
 	}
 
 	@Test

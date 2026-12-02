@@ -36,10 +36,10 @@ class SearchServiceTest {
 	void createStore() throws IOException {
 		Path movies = dir.resolve("movies.csv");
 		Files.writeString(movies, """
-				id,title,year,overview,tagline,genres,keywords,runtime,vote_average,vote_count,original_language
-				1,One,1995,First overview.,,Drama,,120,7.0,10,en
-				2,Two,2005,Second overview.,,Drama,,85,7.0,10,en
-				3,Three,1998,Third overview.,,Drama,,95,7.0,10,en
+				id,title,year,overview,tagline,genres,keywords,runtime,vote_average,vote_count,original_language,poster_path
+				1,One,1995,First overview.,,Drama,,120,7.0,10,en,
+				2,Two,2005,Second overview.,,Drama,,85,7.0,10,en,
+				3,Three,1998,Third overview.,,Drama,,95,7.0,10,en,
 				""");
 		Path embeddings = dir.resolve("embeddings.csv");
 		EmbeddingsFile embeddingsFile = new EmbeddingsFile(3);

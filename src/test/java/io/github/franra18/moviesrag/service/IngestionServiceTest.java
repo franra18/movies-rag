@@ -35,10 +35,10 @@ class IngestionServiceTest {
 	private IngestionService service(int limit) throws IOException {
 		Path movies = dir.resolve("movies.csv");
 		Files.writeString(movies, """
-				id,title,year,overview,tagline,genres,keywords,runtime,vote_average,vote_count,original_language
-				1,One,2001,First overview.,,Drama,,90,7.0,10,en
-				2,Two,2002,Second overview.,,Drama,,90,7.0,10,en
-				3,Three,2003,Third overview.,,Drama,,90,7.0,10,en
+				id,title,year,overview,tagline,genres,keywords,runtime,vote_average,vote_count,original_language,poster_path
+				1,One,2001,First overview.,,Drama,,90,7.0,10,en,
+				2,Two,2002,Second overview.,,Drama,,90,7.0,10,en,
+				3,Three,2003,Third overview.,,Drama,,90,7.0,10,en,
 				""");
 		MoviesRagProperties properties = new MoviesRagProperties(movies, embeddings(),
 				new MoviesRagProperties.Ingest(limit, 2, Duration.ZERO), new MoviesRagProperties.Search(5));

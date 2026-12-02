@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class MovieTest {
 
 	private static Movie movie(List<String> genres, Integer runtime) {
-		return new Movie(1, "Title", 2000, "Overview", "", genres, null, runtime, 7.0, 10, "en");
+		return new Movie(1, "Title", 2000, "Overview", "", genres, null, runtime, 7.0, 10, "en", "");
 	}
 
 	@Test
@@ -29,7 +29,7 @@ class MovieTest {
 
 	@Test
 	void missingTaglineBecomesEmpty() {
-		Movie movie = new Movie(1, "Title", 2000, "Overview", null, List.of(), List.of(), 98, 7.0, 10, "en");
+		Movie movie = new Movie(1, "Title", 2000, "Overview", null, List.of(), List.of(), 98, 7.0, 10, "en", "");
 		assertEquals("", movie.tagline());
 	}
 

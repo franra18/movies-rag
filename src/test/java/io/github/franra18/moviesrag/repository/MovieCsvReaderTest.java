@@ -14,7 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 class MovieCsvReaderTest {
 
-	private static final String HEADER = "id,title,year,overview,tagline,genres,keywords,runtime,vote_average,vote_count,original_language\n";
+	private static final String HEADER = "id,title,year,overview,tagline,genres,keywords,runtime,vote_average,vote_count,original_language,poster_path\n";
 
 	@TempDir
 	Path dir;
@@ -32,7 +32,7 @@ class MovieCsvReaderTest {
 	@Test
 	void readsEveryColumn() throws IOException {
 		Movie movie = read(
-				"5,Four Rooms,1995,A bellhop's first night.,Twelve guests.,Crime|Comedy,hotel|bet,98,6.5,530,en\n")
+				"5,Four Rooms,1995,A bellhop's first night.,Twelve guests.,Crime|Comedy,hotel|bet,98,6.5,530,en,/qJ5Bsp.jpg\n")
 				.getFirst();
 
 		assertEquals(5, movie.id());
@@ -44,13 +44,14 @@ class MovieCsvReaderTest {
 		assertEquals(6.5, movie.voteAverage());
 		assertEquals(530, movie.voteCount());
 		assertEquals("en", movie.originalLanguage());
+		assertEquals("https://image.tmdb.org/t/p/w342/qJ5Bsp.jpg", movie.posterUrl());
 	}
 
 	@Test
 	void quotedFieldKeepsCommasQuotesAndLineBreaks() throws IOException {
 		Movie movie = read("""
 				1,Warlock,1989,"A witch, a hunter
-				and a ""warlock"".",,Horror,,103,6.0,100,en
+				and a ""warlock"".",,Horror,,103,6.0,100,en,
 				""").getFirst();
 
 		assertEquals("A witch, a hunter\nand a \"warlock\".", movie.overview());
@@ -58,21 +59,22 @@ class MovieCsvReaderTest {
 
 	@Test
 	void emptyValuesBecomeNullOrEmpty() throws IOException {
-		Movie movie = read("7,No Data,,Some overview.,,,,,5.0,3,fr\n").getFirst();
+		Movie movie = read("7,No Data,,Some overview.,,,,,5.0,3,fr,\n").getFirst();
 
 		assertNull(movie.year());
 		assertNull(movie.runtime());
 		assertEquals("", movie.tagline());
 		assertEquals(List.of(), movie.genres());
 		assertEquals(List.of(), movie.keywords());
+		assertNull(movie.posterUrl());
 	}
 
 	@Test
 	void malformedRowsAreSkipped() throws IOException {
 		List<Movie> movies = read("""
-				abc,Bad Id,2000,Overview.,,Drama,,90,6.0,10,en
+				abc,Bad Id,2000,Overview.,,Drama,,90,6.0,10,en,
 				8,Too Short,2000
-				9,Good,2001,Overview.,,Drama,,90,7.0,20,en
+				9,Good,2001,Overview.,,Drama,,90,7.0,20,en,
 				""");
 
 		assertEquals(1, movies.size());

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class EmbeddingTextTest {
 
 	private static Movie movie(String overview, String tagline, List<String> genres, List<String> keywords) {
-		return new Movie(1, "Four Rooms", 1995, overview, tagline, genres, keywords, 98, 6.5, 530, "en");
+		return new Movie(1, "Four Rooms", 1995, overview, tagline, genres, keywords, 98, 6.5, 530, "en", "");
 	}
 
 	@Test

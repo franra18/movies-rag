@@ -33,7 +33,7 @@ public class SearchPlanner {
 				.entity(SearchPlan.class);
 		if (plan == null || plan.query() == null || plan.query().isBlank()) {
 			// Better to search with the request as written than to fail it
-			return new SearchPlan(request, null, null, null);
+			return new SearchPlan(request, null, null, null, null);
 		}
 		return plan;
 	}

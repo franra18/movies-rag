@@ -1,15 +1,17 @@
 package io.github.franra18.moviesrag.model;
 
 /**
- * What the LLM reads in a request: the text to embed and the filters it mentions. Null means the
- * request doesn't mention it.
+ * What the LLM reads in a request: the text to embed, the language to answer in and the filters
+ * it mentions. A null filter means the request doesn't mention it.
  *
  * @param query      the request rewritten as the kind of text found in an overview
+ * @param language   the request's language by its English name, such as "Spanish"
  * @param maxRuntime minutes
  */
-public record SearchPlan(String query, Integer fromYear, Integer toYear, Integer maxRuntime) {
+public record SearchPlan(String query, String language, Integer fromYear, Integer toYear, Integer maxRuntime) {
 
 	public SearchPlan {
+		language = language == null || language.isBlank() ? "English" : language;
 		// The JSON schema asks for every field, so a model can send 0 where it means "not mentioned"
 		fromYear = positiveOrNull(fromYear);
 		toYear = positiveOrNull(toYear);

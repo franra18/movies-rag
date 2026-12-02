@@ -61,12 +61,18 @@ public class RecommendationService {
 		if (request == null || request.isBlank()) {
 			throw new IllegalArgumentException("Empty request");
 		}
-		SearchPlan plan = planner.plan(request);
+		return recommend(request, planner.plan(request));
+	}
+
+	/** With a plan made beforehand, so the eval can report it without asking the LLM twice. */
+	public Recommendation recommend(String request, SearchPlan plan) {
 		log.info("Search plan for \"{}\": {}", request, plan);
 		List<ScoredMovie> found = searchService.search(plan.query(), plan.filters(), candidates);
 
 		Answer answer = chatClient.prompt()
-				.system(s -> s.text(systemPrompt).param("maxPicks", maxPicks))
+				.system(s -> s.text(systemPrompt)
+						.param("maxPicks", maxPicks)
+						.param("language", plan.language()))
 				.user(u -> u.text(userPrompt)
 						.param("request", request)
 						.param("candidates", describe(found)))

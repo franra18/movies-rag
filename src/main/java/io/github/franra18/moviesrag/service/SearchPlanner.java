@@ -18,7 +18,7 @@ public class SearchPlanner {
 
 	public SearchPlanner(ChatClient.Builder chatClientBuilder,
 			@Value("classpath:prompts/search-plan.st") Resource systemPrompt) {
-		// Temperature 0: the same request gives the same query and filters, so eval runs are comparable
+		// Temperature 0 keeps the query and filters close between runs, but not identical
 		this.chatClient = chatClientBuilder
 				.defaultOptions(GoogleGenAiChatOptions.builder().temperature(0.0))
 				.build();
